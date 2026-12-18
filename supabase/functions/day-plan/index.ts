@@ -100,8 +100,9 @@ const EXCLURE_MAX = 40;
 const DUREE_MIN = 15;
 const DUREE_MAX = 360;
 // Plus long que les 25 s par défaut : une journée entière s'écrit plus
-// lentement que six lignes de suggestions. Deux essais restent sous les 150 s
-// d'inactivité de la passerelle Supabase.
+// lentement que six lignes de suggestions. Avec le relais de _shared/gemini.ts,
+// le pire cas — 2 × 10 s + 40 s — reste sous les 150 s d'inactivité de la
+// passerelle Supabase.
 const DELAI_GEMINI_MS = 40000;
 
 const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
