@@ -569,8 +569,9 @@ est mutualisé dans `_shared/gemini.ts` : `suggestions`, `place-reviews`,
 `place-guide` et `day-plan` s'en servent, et une mise à la retraite de modèle ne
 se corrige qu'à un seul endroit.
 
-### Le modèle, et pourquoi il y en a deux
-`gemini-3.5-flash`, avec `gemini-2.5-flash` en repli. Google retire ses modèles
+### Les modèles, et pourquoi il y en a trois
+`gemini-3.6-flash`, puis `gemini-3.5-flash`, puis `gemini-3.5-flash-lite` en
+dernier recours (liste dans `_shared/gemini.ts`). Google retire ses modèles
 vite et sans préavis utile : `gemini-2.0-flash`, premier défaut de cette
 fonction, répondait déjà `404 no longer available` le jour de sa mise en
 service. Un second nom transforme cette coupure en simple perte de qualité au
@@ -596,6 +597,19 @@ la requête, et le client reçoit une erreur sans corps lisible — précisémen
 « recherche impossible » muet. Les deux modèles saturés, l'écran affiche
 « Gemini est momentanément saturé — réessayez dans un instant » : relancer est
 alors le geste de l'utilisateur, en un toucher sur la même pastille.
+
+**Le relais (décembre 2026).** Une troisième sorte de panne : `gemini-3.6-flash`
+et `gemini-3.5-flash` ne répondaient plus du tout — ni 503 ni 404, une requête
+pendue au-delà de 45 s, même pour « Réponds juste OK » — alors que
+`gemini-3.5-flash-lite`, avec la même clé, répondait en moins de 3 s. Essayés en
+série, deux modèles muets coûtaient 50 s avant tout repli : une panne de fait.
+Désormais, un modèle resté muet après **un quart du délai** (6 s sur 25 s) n'est
+pas abandonné, mais le suivant part **en parallèle**, et la première réponse
+valable l'emporte ; les appels encore en vol sont alors coupés (jamais celui qui
+a répondu, dont le corps reste à lire). Un 404 ou un 503 fait passer au suivant
+sans attendre ; une clé refusée arrête tout. Pire cas, trois modèles muets :
+2 × 6 s + 25 s ≈ 37 s, sous les 150 s de la passerelle — 2 × 10 s + 40 s pour
+`day-plan`, qui élargit son délai.
 
 L'appel passe par `:generateContent`, que Google qualifie désormais de
 « legacy » au profit de l'*Interactions API*, mais qu'il déclare pleinement
